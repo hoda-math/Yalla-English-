@@ -610,5 +610,21 @@ function openPay(){
 home();
 
 </script>
+<!--SPEAK-->
+<style>.spk{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:3px;border-radius:50%;background:#ffd23f;box-shadow:0 3px 0 #d99a00;font-style:normal;font-size:16px;cursor:pointer;vertical-align:middle;direction:ltr}.spktip{position:fixed;left:12px;right:12px;bottom:20px;z-index:9999;background:#2b1d5c;color:#fff;padding:12px;border-radius:14px;text-align:center}.spk.on{transform:scale(1.2);background:#7be07b}</style>
+<script>
+(()=>{const SS=window.speechSynthesis,OK=!!(SS&&window.SpeechSynthesisUtterance);
+const tip=m=>{document.querySelector('.spktip')?.remove();const d=document.createElement('div');d.className='spktip';d.dir='rtl';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),5000)};
+let voice=null;const pickVoice=()=>{if(!OK)return;const v=SS.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null};pickVoice();OK&&SS.addEventListener&&SS.addEventListener('voiceschanged',pickVoice);
+const SEL='.words>button b,.zoom b,figcaption b,.sent,p.en,div.en,.board p,.sound span,.match button';
+const clean=t=>t.replace(/_{2,}/g,' , ').replace(/[^A-Za-z0-9'.,?!\- ]+/g,' ').replace(/\s+/g,' ').trim();
+const add=()=>document.querySelectorAll(SEL).forEach(e=>{if(e.dataset.spk)return;e.dataset.spk=1;const t=clean(e.textContent);if(!/[A-Za-z]/.test(t))return;
+ const s=document.createElement('i');s.className='spk';s.textContent='🔊';s.setAttribute('role','button');s.setAttribute('aria-label','استمع للنطق');s.dataset.say=t;e.append(s)});
+document.addEventListener('click',ev=>{const s=ev.target.closest&&ev.target.closest('.spk');if(!s)return;ev.stopPropagation();ev.preventDefault();
+ if(!OK){tip('🔇 النطق لا يعمل هنا. افتح رابط التطبيق في Chrome أو Safari');return}
+ SS.cancel();const u=new SpeechSynthesisUtterance(s.dataset.say);u.lang='en-US';if(voice)u.voice=voice;u.rate=.8;s.classList.add('on');u.onend=u.onerror=()=>s.classList.remove('on');SS.speak(u)},true);
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add()})();
+</script>
+<!--/SPEAK-->
 </body>
 </html>
