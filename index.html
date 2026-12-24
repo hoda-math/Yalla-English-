@@ -592,8 +592,16 @@ function openPay(){
  const inp=d.querySelector('input'),fb=d.querySelector('#pwFb');
  d.onclick=e=>{if(e.target===d)closePay()};d.querySelector('.x').onclick=closePay;
  inp.oninput=()=>{const v=normCode(inp.value).slice(0,8);inp.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v};
- const go=()=>{const v=normCode(inp.value);if(v.length<8){fb.textContent='اكتب الكود كاملًا (8 أرقام)';return}
+ const API='https://script.google.com/macros/s/AKfycbzKLjEOrOYVgJNAvSeDi9AwnleHHzIy-kNez2KuQEtozAc_aZ7ifebVUcF9a1rElKGr/exec';
+ const devId=()=>{let id='';try{id=localStorage.getItem('se2_dev')||''}catch(e){}if(!id){id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('se2_dev',id)}catch(e){}}return id};
+ let busy=false;
+ const go=async()=>{if(busy)return;const v=normCode(inp.value);if(v.length<8){fb.textContent='اكتب الكود كاملًا (8 أرقام)';return}
   if(!codeOk(v)){sfx('no');fb.textContent='الكود غير صحيح، تأكد من كتابته أو اطلب كودًا من المعلمة';return}
+  busy=true;fb.textContent='⏳ جارٍ التحقق من الكود…';let res=null;
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);res=await(await fetch(API+'?code='+v+'&device='+devId(),{signal:c.signal})).json();clearTimeout(t)}catch(e){}
+  busy=false;
+  if(!res){fb.textContent='تعذّر الاتصال. تأكد من الإنترنت وافتح التطبيق في Chrome ثم حاول مرة أخرى';return}
+  if(!res.ok){sfx('no');fb.textContent='هذا الكود مستخدم على جهاز آخر. تواصل مع المعلمة';return}
   try{localStorage.setItem(CFG.key,v)}catch(e){}window.__act=v;closePay();home();sfx('win');confetti(40);popup('<h2>🎉 تم تفعيل النسخة الكاملة!</h2>',[['هيا نبدأ',null,'primary']])};
  d.querySelector('.ok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
 }
